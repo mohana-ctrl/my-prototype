@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VendorLens AI — Officer & Vendor Dual Portal</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-soft: #eef2ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Login Screen */
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      background: #fff;
+    }
+    .login-hero {
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #f8fafc;
+      padding: 48px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-brand { display: flex; align-items: center; gap: 12px; }
+    .hero-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: #fff;
+      box-shadow: 0 10px 24px rgba(99,102,241,.4);
+    }
+    .hero-h1 { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin-top: 28px; }
+    .hero-h1 span { color: #818cf8; }
+    .hero-desc { font-size: 14px; color: #cbd5e1; margin-top: 14px; max-width: 460px; line-height: 1.6; }
+    .hero-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; max-width: 500px; }
+    .hero-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .hero-card h3 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .hero-card ul { font-size: 11.5px; color: #cbd5e1; margin-left: 16px; line-height: 1.6; }
+    .hero-note { font-size: 11px; color: #94a3b8; }
+
+    .login-pane {
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 28px; background: var(--bg);
+    }
+    .login-box {
+      width: 100%; max-width: 440px; background: #fff;
+      border: 1px solid var(--border); border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(15,23,42,.08);
+      overflow: hidden;
+    }
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; padding: 6px; gap: 6px; }
+    .role-tab {
+      border: none; background: transparent; padding: 11px 12px; border-radius: 11px;
+      font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer; transition: .15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .role-tab.active-officer { background: #fff; color: var(--primary); box-shadow: var(--shadow); }
+    .role-tab.active-vendor { background: #fff; color: var(--teal); box-shadow: var(--shadow); }
+    .login-body { padding: 26px 28px; }
+    .login-err {
+      background: var(--rose-soft); border: 1px solid var(--rose-border); color: #9f1239;
+      font-size: 12px; font-weight: 600; padding: 9px 12px; border-radius: 9px; margin-bottom: 14px;
+    }
+    .demo-creds {
+      margin-top: 18px; padding: 12px 14px; background: #f8fafc;
+      border: 1px dashed #cbd5e1; border-radius: 12px; font-size: 11.5px; color: #475569;
+    }
+    .demo-cred-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 0; border-bottom: 1px solid #e2e8f0;
+    }
+    .demo-cred-row:last-child { border-bottom: none; }
+    .demo-fill {
+      background: #eef2ff; color: var(--primary); border: none; border-radius: 6px;
+      padding: 3px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .demo-fill.teal { background: var(--teal-soft); color: var(--teal); }
+    .demo-disclaimer {
+      margin-top: 12px; font-size: 10.5px; color: #94a3b8; text-align: center;
+    }
+
+    /* App Layout */
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px; background: var(--slate-900); color: #f1f5f9;
+      display: flex; flex-direction: column; flex-shrink: 0;
+      position: sticky; top: 0; height: 100vh; border-right: 1px solid #1e293b;
+    }
+    .sidebar.vendor-theme { background: #0f2626; border-right-color: #164040; }
+    .brand { padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff;
+    }
+    .vendor-theme .brand-icon { background: linear-gradient(135deg, #0d9488, #059669); }
+    .brand-title { font-weight: 800; font-size: 15px; }
+    .brand-title span { color: #818cf8; }
+    .vendor-theme .brand-title span { color: #5eead4; }
+    .brand-sub { font-size: 10.5px; color: #94a3b8; }
+
+    .proj-box { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .proj-label {
+      font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+      color: #94a3b8; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 6px;
+    }
+    .proj-label button { background: none; border: none; color: #818cf8; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .proj-select {
+      width: 100%; background: var(--slate-800); color: #f8fafc;
+      border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 600;
+    }
+
+    .nav { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+    .nav button {
+      width: 100%; text-align: left; border: none; background: transparent; color: #cbd5e1;
+      padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: .15s;
+    }
+    .nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav button.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .vendor-theme .nav button.active { background: #0d9488; color: #fff; }
+    .nav-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(0,0,0,.25); color: #e2e8f0; }
+
+    .sidebar-foot { padding: 12px; border-top: 1px solid rgba(255,255,255,.08); font-size: 11px; color: #cbd5e1; display: flex; flex-direction: column; gap: 7px; }
+    .user-chip {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      padding: 9px 10px; border-radius: 9px;
+    }
+    .user-chip b { display: block; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-chip span { font-size: 10.5px; color: #94a3b8; display: block; overflow: hidden; text-overflow: ellipsis; }
+    .btn-reset {
+      width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.16); color: #e2e8f0;
+      padding: 7px 10px; border-radius: 8px; font-size: 11px; cursor: pointer; font-weight: 600;
+    }
+    .btn-reset:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+    /* Main */
+    .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 64px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 15; gap: 12px;
+    }
+    .top-title { font-size: 15.5px; font-weight: 800; }
+    .top-sub { font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill {
+      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
+      border: 1px solid var(--border); background: #f1f5f9; color: #334155;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill.warn { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .pill.ok { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .pill.bad { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+    .pill.teal { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal); }
+    .pill.officer { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary); }
+
+    .btn {
+      border: none; border-radius: 9px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-teal { background: #0d9488; color: #fff; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-dark { background: var(--slate-900); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-soft-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: #334155; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    .content { padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .card-head { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card-head h2, .card-head h3 { font-size: 14px; font-weight: 800; }
+    .card-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card-body { padding: 18px 20px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .split-3-2 { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; }
+    .split-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; }
+
+    .kpi { padding: 18px; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .banner {
+      background: linear-gradient(90deg, #0f172a, #312e81, #0f172a);
+      color: #fff; border-radius: var(--radius); padding: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .banner.vendor-banner { background: linear-gradient(90deg, #0f2626, #0f766e, #0f2626); }
+    .banner h2 { font-size: 14px; font-weight: 800; }
+    .banner p { font-size: 12px; color: #e2e8f0; margin-top: 2px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.1); color: #fff; padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .chip:hover { background: rgba(255,255,255,.2); }
+
+    .badge { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; }
+    .b-recommended, .b-awarded { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .b-shortlisted, .b-submitted { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
+    .b-conditional, .b-clarification { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .b-rejected, .b-declined { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .b-high { background: var(--rose); color: #fff; }
+    .b-medium { background: var(--amber); color: #fff; }
+    .b-low { background: #e2e8f0; color: #334155; }
+
+    .list-row { padding: 13px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .list-row:last-child { border-bottom: none; }
+    .list-row:hover { background: #f8fafc; }
+    .rank-circle { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: #f1f5f9; color: #475569; flex-shrink: 0; }
+    .rank-1 { background: #d1fae5; color: #065f46; }
+    .rank-rej { background: #ffe4e6; color: #9f1239; }
+
+    .prog-wrap { background: #e2e8f0; height: 8px; border-radius: 99px; position: relative; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+    .prog-fill.warn { background: var(--amber); }
+    .prog-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(15,23,42,.65); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; color: #475569; border-bottom: 1px solid var(--border); }
+    .best-cell { background: var(--emerald-soft); color: #065f46; font-weight: 700; }
+    .over-cell { background: var(--rose-soft); color: #9f1239; font-weight: 700; }
+
+    label.f-lbl { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], textarea, select.f-sel {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 12.5px; font-family: inherit; background: #fff; color: var(--text);
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: 2px solid #c7d2fe; border-color: var(--primary); }
+
+    .risk-box { padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); font-size: 12px; margin-bottom: 8px; }
+    .risk-high { background: var(--rose-soft); border-color: var(--rose-border); }
+    .risk-medium { background: var(--amber-soft); border-color: var(--amber-border); }
+    .risk-low { background: #f8fafc; border-color: var(--border); }
+    .quote-box { padding: 9px 11px; border-radius: 9px; background: #f8fafc; border: 1px solid var(--border); font-size: 11px; margin-bottom: 7px; }
+    .quote-box strong { color: var(--primary); display: block; margin-bottom: 2px; }
+    .quote-box em { color: #475569; }
+
+    /* Clarifications Thread */
+    .thread-msg { padding: 10px 13px; border-radius: 12px; font-size: 12px; max-width: 82%; margin-bottom: 8px; }
+    .thread-officer { background: var(--primary-soft); border: 1px solid #c7d2fe; color: #1e1b4b; }
+    .thread-vendor { background: var(--teal-soft); border: 1px solid var(--teal-border); color: #134e4a; }
+    .thread-meta { font-size: 10px; font-weight: 700; opacity: .75; margin-bottom: 3px; }
+
+    /* Copilot */
+    .copilot-drawer { width: 390px; background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; flex-shrink: 0; box-shadow: -8px 0 24px rgba(15,23,42,.08); z-index: 20; }
+    .copilot-full { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; height: calc(100vh - 135px); min-height: 500px; overflow: hidden; box-shadow: var(--shadow); }
+    .cp-head { background: var(--slate-900); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .cp-head.teal { background: #0f2626; }
+    .cp-msgs { flex: 1; overflow-y: auto; padding: 16px; background: #f8fafc; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 12px; line-height: 1.5; }
+    .msg-user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-user.teal { background: #0d9488; }
+    .msg-bot { align-self: flex-start; background: #fff; color: #334155; border: 1px solid var(--border); border-bottom-left-radius: 4px; box-shadow: var(--shadow); }
+    .msg-bot ul { margin: 4px 0 4px 16px; }
+    .msg-time { font-size: 10px; color: #94a3b8; margin-top: 3px; }
+    .action-undo { margin-top: 8px; padding: 8px 10px; background: var(--emerald-soft); border: 1px solid var(--emerald-border); border-radius: 9px; font-size: 11px; color: #065f46; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .action-confirm { margin-top: 8px; padding: 10px; background: var(--amber-soft); border: 1px solid var(--amber-border); border-radius: 10px; font-size: 11px; }
+    .diff-list { background: #fff; border: 1px solid var(--amber-border); border-radius: 7px; margin: 8px 0; overflow: hidden; }
+    .diff-item { padding: 6px 9px; border-bottom: 1px solid #f1f5f9; font-size: 10.5px; }
+    .cp-starters { padding: 8px 12px; border-top: 1px solid var(--border); display: flex; gap: 6px; overflow-x: auto; background: #fff; }
+    .cp-starter { white-space: nowrap; font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: #f1f5f9; color: #334155; cursor: pointer; }
+    .cp-input { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: #fff; }
+
+    .task-row { padding: 12px 14px; border: 1px solid var(--border); border-radius: 11px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; background: #fff; }
+    .task-row.done { background: #f8fafc; opacity: .75; }
+    .task-row.overdue { background: var(--rose-soft); border-color: var(--rose-border); }
+    .task-row.today { background: var(--amber-soft); border-color: var(--amber-border); }
+    .task-check { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
+    .task-check.checked { background: var(--emerald); border-color: var(--emerald); }
+
+    .bar-chart { display: flex; align-items: flex-end; gap: 22px; height: 220px; padding: 20px 10px 0; border-bottom: 1px solid var(--border); }
+    .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 8px; }
+    .bars { display: flex; align-items: flex-end; gap: 4px; width: 100%; justify-content: center; height: 175px; }
+    .bar { width: 14px; border-radius: 4px 4px 0 0; }
+    .bar-lbl { font-size: 11px; font-weight: 700; color: #475569; padding-bottom: 6px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11px; color: #475569; margin-top: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .slide-box { border-radius: 18px; padding: 42px; min-height: 380px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(15,23,42,.08); display: flex; flex-direction: column; justify-content: center; }
+    .slide-dark { background: linear-gradient(135deg, #0f172a, #312e81, #0f172a); color: #fff; border-color: #1e293b; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 540px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(15,23,42,.25); overflow: hidden; }
+
+    @media (max-width: 980px) {
+      .login-shell { grid-template-columns: 1fr; }
+      .login-hero { padding: 28px; }
+      .grid-4, .grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .split-3-2, .split-1-2, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .copilot-drawer { position: fixed; right: 0; top: 0; width: 100%; max-width: 400px; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .content { padding: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    // ---------- Utilities ----------
+    const fmtISO = (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const todayISO = () => fmtISO(new Date());
+    const parseISO = (s) => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+    const addDays = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return fmtISO(d); };
+    const diffDays = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+    const fmtDate = (s) => parseISO(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const fmtShort = (s) => parseISO(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const fmtMoney = (n, cur='USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n || 0);
+    const uid = (p='id') => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}`;
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const timeStr = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const PHASES = ['Project Setup','Vendor Collection','Contract Analysis','Vendor Evaluation','Final Verification','Approval','Submission'];
+
+    function generatePlan(start, deadline, doneUpToDay = 0) {
+      const span = Math.max(7, diffDays(start, deadline) + 1);
+      const templates = [
+        { phase: 'Project Setup', w: 0.1, tasks: [['Finalize requirements, budget & mandatory criteria', 'Document technical scope, budget ceiling, and deadline.']] },
+        { phase: 'Vendor Collection', w: 0.2, tasks: [['Issue RFP & collect 3–4 vendor quotations', 'Gather pricing, SLAs, warranty, and compliance proof.'], ['Review vendor portal submissions', 'Confirm proposals are extracted and complete.']] },
+        { phase: 'Contract Analysis', w: 0.2, tasks: [['Extract commercial terms & verify parsed values', 'Confirm price, delivery, warranty, and penalties.'], ['Review high-risk clauses & compliance gaps', 'Inspect auto-renewal, lock-in, and liability caps.']] },
+        { phase: 'Vendor Evaluation', w: 0.2, tasks: [['Compare vendors & calibrate scoring weights', 'Tune price, delivery, quality, warranty, and risk weights.'], ['Document selection & rejection rationale', 'Confirm evidence-backed reasons per vendor.']] },
+        { phase: 'Final Verification', w: 0.1, tasks: [['Verify mandatory requirements & reference evidence', 'Cross-check certifications and landed cost vs budget.']] },
+        { phase: 'Approval', w: 0.1, tasks: [['Present recommendation & obtain approval', 'Review decision matrix and risk mitigations with stakeholders.']] },
+        { phase: 'Submission', w: 0.1, tasks: [['Generate & submit final procurement report', 'Export report/slides and archive the approved vendor package.']] }
+      ];
+      const alloc = templates.map(t => Math.max(1, Math.floor(t.w * span)));
+      let sum = alloc.reduce((a,b)=>a+b, 0), order = [1,2,3,4,5,6,0], i = 0;
+      while (sum < span) { alloc[order[i % order.length]]++; sum++; i++; }
+      while (sum > span && i < 60) { const k = order[i % order.length]; if (alloc[k] > 1) { alloc[k]--; sum--; } i++; }
+      let cur = 0, out = [];
+      templates.forEach((tpl, idx) => {
+        const len = alloc[idx];
+        const pStart = addDays(start, cur);
+        const pEnd = addDays(start, Math.min(span - 1, cur + len - 1));
+        tpl.tasks.forEach(([title, desc], ti) => {
+          let s = pStart, d = pEnd;
+          if (tpl.tasks.length > 1 && len > 1) {
+            const half = Math.max(1, Math.floor(len / tpl.tasks.length));
+            s = addDays(start, Math.min(span - 1, cur + ti * half));
+            d = addDays(start, Math.min(span - 1, cur + (ti === tpl.tasks.length - 1 ? len - 1 : (ti+1)*half - 1)));
+          }
+          out.push({ id: uid('task'), title, phase: tpl.phase, description: desc, startDate: s, dueDate: d, completed: diffDays(start, d) + 1 <= doneUpToDay });
+        });
+        cur += len;
+      });
+      return out;
+    }
+
+    function createInitialState() {
+      const today = todayISO();
+      const startDate = addDays(today, -4);
+      const deadline = addDays(today, 5);
+      const tasks = generatePlan(startDate, deadline, 3);
+      const tUpload = tasks.find(t => t.title.includes('Review vendor'));
+      if (tUpload) tUpload.completed = true;
+      const tExtract = tasks.find(t => t.title.includes('Extract commercial'));
+      if (tExtract) { tExtract.completed = false; tExtract.dueDate = addDays(today, -1); }
+      const tRisk = tasks.find(t => t.title.includes('Review high-risk'));
+      if (tRisk) { tRisk.completed = false; tRisk.dueDate = today; }
+
+      const project = {
+        id: 'proj-campus-2026',
+        name: 'Campus Workstation & Cloud Rollout',
+        category: 'IT Infrastructure',
+        description: 'Turnkey supply & deployment of 85 enterprise workstations with ISO 27001/SOC 2 compliance, ≥24-month warranty, ≤30-day delivery, and 24/7 critical support SLA.',
+        budget: 130000,
+        currency: 'USD',
+        startDate,
+        deadline,
+        mandatory: ['ISO 27001 or SOC 2 certified','Minimum 24-month warranty','Delivery within 30 calendar days','24/7 critical support SLA'],
+        weights: { price: 30, delivery: 15, quality: 25, warranty: 15, risk: 15 },
+        tasks,
+        vendors: [
+          {
+            id: 'va', label: 'Vendor A', name: 'ApexTech Solutions', fileName: 'ApexTech_Proposal_2026.pdf',
+            email: 'apex@apextech.com', portalStatus: 'clarification',
+            rawText: `ApexTech Solutions — Commercial Proposal\nTotal Contract Value: $122,000 USD\nDelivery Timeline: 21 calendar days from PO date\nWarranty: 24 months standard return-to-depot warranty\nPayment Terms: 40% upfront deposit, 60% Net 15 upon delivery\nLate Delivery Penalty: 0.5% per week of delay (capped at 3%)\nSupport SLA: Business hours (9am–6pm Mon–Fri), 12-hour critical response\nCertifications: ISO 27001, ISO 9001\nContract Term: 24-month service lock-in with auto-renewal clause unless cancelled 90 days in advance.`,
+            terms: {
+              totalPrice: 122000, deliveryDays: 21, warrantyMonths: 24, qualityScore: 84,
+              paymentTerms: '40% upfront deposit, 60% Net 15', penalties: '0.5%/wk late penalty (cap 3%)',
+              latePenaltyPct: 0.5, lockInMonths: 24, supportSla: 'Business hours (9am–6pm), 12h SLA',
+              certs: ['ISO 27001','ISO 9001'],
+              mandatory: [
+                { req: 'ISO 27001 or SOC 2 certified', met: true, ev: 'ISO 27001 certificate in Section 4.' },
+                { req: 'Minimum 24-month warranty', met: true, ev: '24 months standard return-to-depot.' },
+                { req: 'Delivery within 30 calendar days', met: true, ev: '21 calendar days from PO.' },
+                { req: '24/7 critical support SLA', met: false, ev: 'Weekday business hours only (9am–6pm).' }
+              ],
+              risks: [
+                { id: 'ra1', title: '90-Day Auto-Renewal & 24-Month Lock-In', severity: 'medium', desc: 'Auto-renews unless cancelled 90 days ahead.', quote: '24-month service lock-in with auto-renewal unless cancelled 90 days in advance.', mitigation: 'Remove auto-renewal; shorten notice to 30 days.' },
+                { id: 'ra2', title: 'Separate Staging Fee', severity: 'low', desc: '$4,500 add-on if staging exceeds 2 days.', quote: 'Expedited installation fee of $4,500 billed separately.', mitigation: 'Cap staging inside fixed PO price.' }
+              ],
+              quotes: [
+                { field: 'Total Price', quote: 'Total Contract Value: $122,000 USD' },
+                { field: 'Delivery', quote: 'Delivery Timeline: 21 calendar days from PO date' },
+                { field: 'Warranty', quote: 'Warranty: 24 months standard return-to-depot warranty' }
+              ]
+            }
+          },
+          {
+            id: 'vb', label: 'Vendor B', name: 'NovaCore Enterprises', fileName: 'NovaCore_MSA_Quote.pdf',
+            email: 'nova@novacore.com', portalStatus: 'shortlisted',
+            rawText: `NovaCore Enterprises — Master Quotation & SLA\nTotal Contract Value: $118,500 USD (all-inclusive)\nDelivery Timeline: 14 calendar days from Purchase Order\nWarranty: 36 months comprehensive on-site warranty with loaner unit\nPayment Terms: Net 45 days after acceptance sign-off (0% upfront)\nLate Delivery Penalty: 1.5% per week of delay (capped at 10%)\nSupport SLA: 24/7/365 dedicated helpdesk, 4-hour critical response\nCertifications: ISO 27001, SOC 2 Type II, ISO 9001\nContract Term: 12-month initial term, no auto-renewal.`,
+            terms: {
+              totalPrice: 118500, deliveryDays: 14, warrantyMonths: 36, qualityScore: 94,
+              paymentTerms: 'Net 45 days after acceptance (0% upfront)', penalties: '1.5%/wk late penalty (cap 10%)',
+              latePenaltyPct: 1.5, lockInMonths: 12, supportSla: '24/7/365 desk, 4-hour critical SLA',
+              certs: ['ISO 27001','SOC 2 Type II','ISO 9001'],
+              mandatory: [
+                { req: 'ISO 27001 or SOC 2 certified', met: true, ev: 'ISO 27001 & SOC 2 Type II verified.' },
+                { req: 'Minimum 24-month warranty', met: true, ev: '36 months comprehensive on-site with loaner.' },
+                { req: 'Delivery within 30 calendar days', met: true, ev: '14 calendar days — fastest bidder.' },
+                { req: '24/7 critical support SLA', met: true, ev: '24/7/365 desk with 4-hour critical response.' }
+              ],
+              risks: [
+                { id: 'rb1', title: 'Data Migration Overage Fee', severity: 'low', desc: 'Variable charge only if migration exceeds 200 GB.', quote: 'Data migration beyond 200 GB billed at $180 per additional 100 GB.', mitigation: 'Pre-confirm volume (est. 120 GB) or waive in PO.' }
+              ],
+              quotes: [
+                { field: 'Total Price', quote: 'Total Contract Value: $118,500 USD (all-inclusive)' },
+                { field: 'Delivery', quote: 'Delivery Timeline: 14 calendar days from Purchase Order' },
+                { field: 'Warranty', quote: '36 months comprehensive on-site warranty with next-day loaner' }
+              ]
+            }
+          },
+          {
+            id: 'vc', label: 'Vendor C', name: 'Vertex Global Supply', fileName: 'Vertex_Global_Bid.pdf',
+            email: 'vertex@vertexglobal.com', portalStatus: 'submitted',
+            rawText: `Vertex Global Supply — Enterprise Proposal\nTotal Contract Value: $109,000 USD\nDelivery Timeline: 28 calendar days from PO date\nWarranty: 24 months parts-only warranty (labor billed at $110/hr after Month 12)\nPayment Terms: 30% upfront, 70% Net 30 upon shipment\nLate Delivery Penalty: No late delivery penalty clause included.\nSupport SLA: 24/7 ticket portal, 8-hour critical response\nCertifications: ISO 27001, ISO 9001`,
+            terms: {
+              totalPrice: 109000, deliveryDays: 28, warrantyMonths: 24, qualityScore: 76,
+              paymentTerms: '30% upfront, 70% Net 30 on shipment', penalties: 'No late-delivery penalty included',
+              latePenaltyPct: 0, lockInMonths: 18, supportSla: '24/7 ticket portal, 8h response',
+              certs: ['ISO 27001','ISO 9001'],
+              mandatory: [
+                { req: 'ISO 27001 or SOC 2 certified', met: true, ev: 'ISO 27001 valid through Dec 2027.' },
+                { req: 'Minimum 24-month warranty', met: true, ev: '24 months parts-only (labor extra Yr 2).' },
+                { req: 'Delivery within 30 calendar days', met: true, ev: '28 calendar days (tight buffer).' },
+                { req: '24/7 critical support SLA', met: true, ev: '24/7 ticket portal, 8h critical SLA.' }
+              ],
+              risks: [
+                { id: 'rc1', title: 'No Late-Delivery Penalty', severity: 'medium', desc: 'Zero financial remedy if 28-day timeline slips.', quote: 'No late delivery penalty clause included.', mitigation: 'Add 1%/week late credit.' },
+                { id: 'rc2', title: '25% Early Termination Fee', severity: 'medium', desc: 'Steep exit penalty on remaining balance.', quote: 'early termination fee of 25% of remaining balance.', mitigation: 'Allow penalty-free exit on SLA breach.' }
+              ],
+              quotes: [
+                { field: 'Total Price', quote: 'Total Contract Value: $109,000 USD' },
+                { field: 'Delivery', quote: 'Delivery Timeline: 28 calendar days from PO date' }
+              ]
+            }
+          },
+          {
+            id: 'vd', label: 'Vendor D', name: 'Stratos Direct Corp', fileName: 'Stratos_Direct_Quote_v1.pdf',
+            email: 'stratos@stratosdirect.com', portalStatus: 'declined',
+            rawText: `Stratos Direct Corp — Vendor Quotation\nTotal Contract Value: $146,500 USD (excluding freight & taxes)\nDelivery Timeline: 42 calendar days from payment\nWarranty: 12 months limited manufacturer warranty\nPayment Terms: 60% upfront wire transfer, 40% Net 10\nLate Delivery Penalty: None.\nSupport SLA: Email only, 48h weekday response\nCertifications: Pending audit\nContract Term: 36-month non-cancellable commitment with automatic 10% annual price uplift.\nLiability: Vendor liability capped at $10,000 total.`,
+            terms: {
+              totalPrice: 146500, deliveryDays: 42, warrantyMonths: 12, qualityScore: 62,
+              paymentTerms: '60% upfront wire, 40% Net 10', penalties: 'None (explicit delay disclaimer)',
+              latePenaltyPct: 0, lockInMonths: 36, supportSla: 'Email only, 48h Mon–Fri',
+              certs: [],
+              mandatory: [
+                { req: 'ISO 27001 or SOC 2 certified', met: false, ev: 'No certificate submitted; ISO pending.' },
+                { req: 'Minimum 24-month warranty', met: false, ev: 'Only 12 months limited warranty.' },
+                { req: 'Delivery within 30 calendar days', met: false, ev: '42 calendar days (12 days past limit).' },
+                { req: '24/7 critical support SLA', met: false, ev: 'Email-only weekday support (48h).' }
+              ],
+              risks: [
+                { id: 'rd1', title: '36-Month Non-Cancellable Lock-In & 10% Uplift', severity: 'high', desc: 'Locks buyer in 3 yrs with 10% yearly hike.', quote: '36-month non-cancellable commitment with automatic 10% annual price uplift.', mitigation: 'Unacceptable — reject.' },
+                { id: 'rd2', title: 'Weak Liability Cap ($10,000)', severity: 'high', desc: 'Under 7% of contract value cap for damages.', quote: 'Vendor liability capped at $10,000 total.', mitigation: 'Raise cap to ≥100% of contract value.' },
+                { id: 'rd3', title: '60% Upfront Payment Exposure', severity: 'high', desc: '$87,900 wired prior to dispatch without delay penalty.', quote: '60% upfront wire transfer prior to dispatch.', mitigation: 'Limit advance to ≤20%.' }
+              ],
+              quotes: [
+                { field: 'Total Price', quote: 'Total Contract Value: $146,500 USD (excluding freight & taxes)' },
+                { field: 'Delivery', quote: 'Delivery Timeline: 42 calendar days from payment' },
+                { field: 'Liability', quote: 'Vendor liability capped at $10,000 total.' }
+              ]
+            }
+          }
+        ]
+      };
+
+      return {
+        session: null, // { role: 'officer' | 'vendor', email, name, vendorId? }
+        accounts: {
+          officers: [{ email: 'officer@vendorlens.ai', password: 'officer123', name: 'Priya Nair (Procurement Officer)' }],
+          vendors: [
+            { email: 'apex@apextech.com', password: 'vendor123', name: 'ApexTech Solutions', vendorId: 'va' },
+            { email: 'nova@novacore.com', password: 'vendor123', name: 'NovaCore Enterprises', vendorId: 'vb' },
+            { email: 'vertex@vertexglobal.com', password: 'vendor123', name: 'Vertex Global Supply', vendorId: 'vc' },
+            { email: 'stratos@stratosdirect.com', password: 'vendor123', name: 'Stratos Direct Corp', vendorId: 'vd' }
+          ]
+        },
+        projects: [project],
+        activeId: project.id,
+        clarifications: {
+          va: [
+            { id: 'c1', from: 'officer', text: 'Hi ApexTech — your proposal shows weekday-only support (9am–6pm). Can you upgrade to a 24/7 critical support SLA without increasing total price?', time: 'Yesterday' }
+          ],
+          vb: [
+            { id: 'c2', from: 'officer', text: 'Thanks NovaCore! Please confirm our ~120 GB migration volume will be waived under your included scope.', time: 'Today' },
+            { id: 'c3', from: 'vendor', text: 'Confirmed — up to 200 GB legacy data migration is included at zero extra cost in the $118,500 quote.', time: 'Today' }
+          ]
+        },
+        chats: {
+          [project.id]: [{
+            id: uid('m'), role: 'assistant', time: timeStr(),
+            html: `Hi Officer! I'm your <b>Procurement Copilot</b> for <b>${esc(project.name)}</b>.<br><br>Ask questions grounded in live vendor contracts, <b>or</b> tell me to create tasks, mark work complete, or reschedule overdue work!`
+          }]
+        },
+        vendorChats: {}
+      };
+    }
+
+    // ---------- Scoring & Schedule ----------
+    function evaluateProject(p) {
+      const vs = p.vendors;
+      if (!vs.length) return [];
+      const ws = p.weights;
+      const wSum = ws.price + ws.delivery + ws.quality + ws.warranty + ws.risk || 1;
+      const w = { price: ws.price/wSum, delivery: ws.delivery/wSum, quality: ws.quality/wSum, warranty: ws.warranty/wSum, risk: ws.risk/wSum };
+      const prices = vs.map(v => v.terms.totalPrice).filter(x => x > 0);
+      const minP = Math.min(...prices), maxP = Math.max(...prices);
+      const dels = vs.map(v => v.terms.deliveryDays).filter(x => x > 0);
+      const minD = Math.min(...dels), maxD = Math.max(...dels);
+      const maxW = Math.max(...vs.map(v => v.terms.warrantyMonths), 12);
+
+      const scored = vs.map(v => {
+        const t = v.terms;
+        let priceScore = t.totalPrice <= 0 ? 50 : (maxP > minP ? Math.round((60 + ((maxP - t.totalPrice)/(maxP - minP))*40)*0.5 + ((minP/t.totalPrice)*100)*0.5) : 100);
+        if (t.totalPrice > 0 && p.budget > 0 && t.totalPrice > p.budget) priceScore = Math.max(10, Math.round(priceScore - ((t.totalPrice - p.budget)/p.budget)*90));
+        const deliveryScore = maxD > minD ? Math.round(35 + ((maxD - t.deliveryDays)/(maxD - minD))*65) : 90;
+        const qualityScore = Math.max(0, Math.min(100, Math.round(t.qualityScore)));
+        const warrantyScore = Math.max(15, Math.min(100, Math.round((t.warrantyMonths/maxW)*100)));
+        const high = t.risks.filter(r=>r.severity==='high').length;
+        const med = t.risks.filter(r=>r.severity==='medium').length;
+        const low = t.risks.filter(r=>r.severity==='low').length;
+        const riskScore = Math.max(0, Math.min(100, 100 - high*28 - med*12 - low*4 - (t.lockInMonths>24?12:t.lockInMonths>12?5:0)));
+        const failed = t.mandatory.filter(m=>!m.met).map(m=>m.req);
+        const withinBudget = t.totalPrice <= p.budget;
+        const budgetDelta = t.totalPrice - p.budget;
+        let total = Math.round(priceScore*w.price + deliveryScore*w.delivery + qualityScore*w.quality + warrantyScore*w.warranty + riskScore*w.risk);
+        if (failed.length) total = Math.max(0, total - failed.length*10);
+        if (!withinBudget && budgetDelta/Math.max(1,p.budget) > 0.1) total = Math.max(0, total - 8);
+        return { vendor: v, total, breakdown: { priceScore, deliveryScore, qualityScore, warrantyScore, riskScore }, high, failed, withinBudget, budgetDelta };
+      });
+
+      scored.sort((a,b) => {
+        const aRej = a.failed.length > 0 || a.high >= 2 || (!a.withinBudget && a.budgetDelta/p.budget > 0.12);
+        const bRej = b.failed.length > 0 || b.high >= 2 || (!b.withinBudget && b.budgetDelta/p.budget > 0.12);
+        if (aRej !== bRej) return aRej ? 1 : -1;
+        return b.total - a.total;
+      });
+
+      return scored.map((it, idx) => {
+        const rank = idx + 1;
+        const status = (it.failed.length > 0 || it.high >= 2) ? 'rejected'
+          : (rank === 1 && it.withinBudget && it.high === 0) ? 'recommended'
+          : (!it.withinBudget || it.high === 1) ? 'conditional' : 'shortlisted';
+        const reasons = [];
+        if (status === 'recommended') {
+          reasons.push(`Ranked #1 (${it.total}/100) while staying ${fmtMoney(Math.abs(it.budgetDelta), p.currency)} under budget.`);
+          reasons.push('Passed all mandatory compliance and SLA requirements.');
+          reasons.push('Zero high-severity legal or financial risks detected.');
+        } else if (status === 'rejected') {
+          if (it.failed.length) reasons.push(`Failed mandatory requirement(s): ${it.failed.join('; ')}.`);
+          if (!it.withinBudget) reasons.push(`Over budget by ${fmtMoney(it.budgetDelta, p.currency)}.`);
+          if (it.high >= 2) reasons.push(`${it.high} high-severity risk clauses flagged.`);
+        } else {
+          reasons.push(`Ranked #${rank} (${it.total}/100), trailing ${scored[0].vendor.label} by ${Math.max(0, scored[0].total - it.total)} points.`);
+          if (!it.withinBudget) reasons.push(`Exceeds budget by ${fmtMoney(it.budgetDelta, p.currency)}.`);
+          if (it.vendor.terms.risks.length) reasons.push(`Key clause to negotiate: ${it.vendor.terms.risks[0].title}.`);
+        }
+        return { ...it, rank, status, reasons };
+      });
+    }
+
+    function scheduleHealth(p) {
+      const today = todayISO();
+      const totalDays = Math.max(1, diffDays(p.startDate, p.deadline) + 1);
+      const elapsed = Math.min(totalDays, Math.max(0, diffDays(p.startDate, today) + 1));
+      const daysLeft = diffDays(today, p.deadline);
+      const done = p.tasks.filter(t=>t.completed).length;
+      const total = p.tasks.length;
+      const actualPct = total ? Math.round(done/total*100) : 0;
+      const expectedPct = Math.min(100, Math.round(elapsed/totalDays*100));
+      const overdue = p.tasks.filter(t => !t.completed && t.dueDate < today);
+      const todayTasks = p.tasks.filter(t => !t.completed && t.dueDate === today);
+      const upcoming = p.tasks.filter(t => !t.completed && t.dueDate > today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+      let status = 'on-track', label = 'On Track';
+      if (total && done === total) { status = 'ok'; label = 'Completed'; }
+      else if (daysLeft < 0) { status = 'bad'; label = 'Deadline Passed'; }
+      else if (overdue.length >= 2) { status = 'bad'; label = 'At Risk'; }
+      else if (overdue.length > 0 || actualPct - expectedPct <= -15) { status = 'warn'; label = 'Behind Schedule'; }
+      else if (actualPct - expectedPct >= 10) { status = 'ok'; label = 'Ahead of Schedule'; }
+      return { today, totalDays, elapsed, daysLeft, done, total, actualPct, expectedPct, overdue, todayTasks, upcoming, status, label, delta: actualPct - expectedPct };
+    }
+
+    function parseContract(text, mandatory) {
+      const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+      const find = (re) => lines.find(l => re.test(l));
+      const pLine = find(/total\s*(?:contract\s*)?(?:value|price|cost|quote)/i) || '';
+      const pm = (pLine || text).match(/[$€£₹]?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{4,9})/);
+      const totalPrice = pm ? Number(pm[1].replace(/,/g,'')) : 0;
+      const dLine = find(/deliver|lead\s*time/i) || '';
+      const dm = (dLine || text).match(/(\d{1,3})\s*(?:calendar\s*)?days?/i);
+      const deliveryDays = dm ? Number(dm[1]) : 21;
+      const wLine = find(/warranty/i) || '';
+      const wm = (wLine || text).match(/(\d{1,3})[\s-]*months?/i);
+      const warrantyMonths = wm ? Number(wm[1]) : 12;
+      const penLine = find(/penalt|late\s*delivery/i) || 'No late-delivery penalty stated';
+      const penMatch = penLine.match(/([0-9]+(?:\.[0-9]+)?)\s*%/);
+      const latePenaltyPct = /none|no\s+late/i.test(penLine) ? 0 : (penMatch ? Number(penMatch[1]) : 0);
+      const payLine = (find(/payment/i) || 'Not specified').replace(/^.*?:\s*/, '');
+      const slaLine = (find(/support|sla/i) || 'Standard support').replace(/^.*?:\s*/, '');
+      const certs = [];
+      if (/iso\s*27001/i.test(text) && !/pending/i.test(text)) certs.push('ISO 27001');
+      if (/soc\s*2/i.test(text)) certs.push('SOC 2 Type II');
+      if (/iso\s*9001/i.test(text)) certs.push('ISO 9001');
+      const risks = [];
+      if (latePenaltyPct === 0) risks.push({ id: uid('r'), title: 'No Late-Delivery Penalty', severity: 'medium', desc: 'No financial remedy if delivery slips.', quote: penLine, mitigation: 'Add 1%/week late credit.' });
+      if (/non[\s-]*cancellable|uplift/i.test(text)) risks.push({ id: uid('r'), title: 'Restrictive Lock-In / Uplift', severity: 'high', desc: 'Non-cancellable term or automatic fee increase.', quote: find(/non[\s-]*cancellable|uplift/i) || '', mitigation: 'Negotiate 30-day exit right.' });
+      if (/([5-9]\d|100)%\s*upfront/i.test(payLine)) risks.push({ id: uid('r'), title: 'High Upfront Payment Exposure', severity: 'high', desc: 'Requires ≥50% upfront prior to delivery.', quote: payLine, mitigation: 'Shift to milestone Net 30.' });
+      if (/auto[\s-]*renew/i.test(text) && !/no\s+auto/i.test(text)) risks.push({ id: uid('r'), title: 'Auto-Renewal Clause', severity: 'medium', desc: 'Contract renews automatically unless cancelled early.', quote: find(/auto[\s-]*renew/i) || '', mitigation: 'Replace with explicit renewal.' });
+      if (/liability\s*cap|capped\s*at\s*\$/i.test(text) && !/100%|mutual/i.test(find(/liability/i)||'')) risks.push({ id: uid('r'), title: 'Weak Liability Cap', severity: 'high', desc: 'Vendor liability appears severely limited.', quote: find(/liability/i) || '', mitigation: 'Raise cap to ≥100% of annual value.' });
+      const mChecks = mandatory.map(req => {
+        const r = req.toLowerCase();
+        if (r.includes('iso') || r.includes('soc')) return { req, met: certs.some(c=>/ISO 27001|SOC 2/.test(c)), ev: certs.length ? `Found: ${certs.join(', ')}` : 'Not found in contract.' };
+        if (r.includes('warranty')) return { req, met: warrantyMonths >= 24, ev: `Warranty: ${warrantyMonths} months.` };
+        if (r.includes('delivery')) return { req, met: deliveryDays <= 30, ev: `Delivery: ${deliveryDays} days.` };
+        if (r.includes('24/7')) return { req, met: /24\s*\/\s*7/.test(text), ev: /24\s*\/\s*7/.test(text) ? '24/7 SLA confirmed.' : 'Not confirmed in text.' };
+        return { req, met: true, ev: 'Manual verification recommended.' };
+      });
+      return {
+        totalPrice, deliveryDays, warrantyMonths, qualityScore: Math.min(96, 72 + certs.length*6 + (/24\s*\/\s*7/.test(slaLine)?6:0) - risks.filter(r=>r.severity==='high').length*12),
+        paymentTerms: payLine, penalties: penLine.replace(/^.*?:\s*/, ''), latePenaltyPct,
+        lockInMonths: /36[\s-]*month/i.test(text) ? 36 : /24[\s-]*month/i.test(text) ? 24 : 12,
+        supportSla: slaLine, certs, mandatory: mChecks, risks,
+        quotes: [pLine && { field: 'Total Price', quote: pLine }, dLine && { field: 'Delivery', quote: dLine }, wLine && { field: 'Warranty', quote: wLine }].filter(Boolean)
+      };
+    }
+
+    // ---------- Storage & UI State ----------
+    const STORE_KEY = 'vendorlens_dual_portal_v1';
+    let state = loadState();
+    let ui = {
+      loginRole: 'officer', // 'officer' | 'vendor'
+      vendorRegisterMode: false,
+      loginError: '',
+      officerTab: 'dashboard',
+      vendorTab: 'overview',
+      copilotOpen: false,
+      selectedVendorId: null,
+      reportMode: 'report',
+      slideIdx: 0,
+      showNewProject: false
+    };
+
+    function loadState() {
+      try { const raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch {}
+      return createInitialState();
+    }
+    function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+    function getProj() { return state.projects.find(p => p.id === state.activeId) || state.projects[0]; }
+    function getMyVendor() {
+      if (!state.session || state.session.role !== 'vendor') return null;
+      return getProj().vendors.find(v => v.id === state.session.vendorId) || null;
+    }
+
+    // ---------- Auth Handlers ----------
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-pass').value;
+      if (ui.loginRole === 'officer') {
+        const acct = state.accounts.officers.find(a => a.email.toLowerCase() === email && a.password === password);
+        if (!acct) { ui.loginError = 'Invalid Procurement Officer credentials. Try officer@vendorlens.ai / officer123'; render(); return; }
+        state.session = { role: 'officer', email: acct.email, name: acct.name };
+        ui.loginError = ''; ui.officerTab = 'dashboard'; ui.copilotOpen = false;
+      } else {
+        const acct = state.accounts.vendors.find(a => a.email.toLowerCase() === email && a.password === password);
+        if (!acct) { ui.loginError = 'Invalid Vendor credentials. Use a demo account below or register a new vendor.'; render(); return; }
+        state.session = { role: 'vendor', email: acct.email, name: acct.name, vendorId: acct.vendorId };
+        ui.loginError = ''; ui.vendorTab = 'overview'; ui.copilotOpen = false;
+      }
+      save(); render();
+    }
+
+    function handleVendorRegister(e) {
+      e.preventDefault();
+      const company = document.getElementById('reg-company').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-pass').value;
+      if (!company || !email || password.length < 4) { ui.loginError = 'Please enter company name, email, and password (4+ chars).'; render(); return; }
+      if (state.accounts.vendors.some(a => a.email.toLowerCase() === email)) { ui.loginError = 'A vendor account with that email already exists.'; render(); return; }
+      const p = getProj();
+      const vId = uid('v');
+      const vLabel = 'Vendor ' + String.fromCharCode(65 + p.vendors.length);
+      p.vendors.push({
+        id: vId, label: vLabel, name: company, fileName: 'Draft_Not_Submitted.txt', email, portalStatus: 'submitted',
+        rawText: `${company} — Draft Proposal\nTotal Contract Value: $0 USD\nDelivery Timeline: 21 calendar days\nWarranty: 24 months\nPayment Terms: Net 30\nLate Delivery Penalty: 1% per week\nSupport SLA: 24/7 support desk\nCertifications: ISO 27001`,
+        terms: parseContract(`Total Contract Value: $0 USD\nDelivery Timeline: 21 calendar days\nWarranty: 24 months\nPayment Terms: Net 30\nLate Delivery Penalty: 1% per week\nSupport SLA: 24/7 support desk\nCertifications: ISO 27001`, p.mandatory)
+      });
+      state.accounts.vendors.push({ email, password, name: company, vendorId: vId });
+      state.session = { role: 'vendor', email, name: company, vendorId: vId };
+      ui.vendorRegisterMode = false; ui.loginError = ''; ui.vendorTab = 'submit';
+      save(); render();
+    }
+
+    function fillDemo(role, email, pass) {
+      ui.loginRole = role; ui.vendorRegisterMode = false; ui.loginError = ''; render();
+      setTimeout(() => {
+        const em = document.getElementById('login-email');
+        const pw = document.getElementById('login-pass');
+        if (em) em.value = email;
+        if (pw) pw.value = pass;
+      }, 10);
+    }
+
+    function logout() {
+      state.session = null;
+      ui.copilotOpen = false;
+      ui.loginError = '';
+      save(); render();
+    }
+
+    // ---------- Login View ----------
+    function renderLogin() {
+      const isOff = ui.loginRole === 'officer';
+      return `
+        <div class="login-shell">
+          <section class="login-hero">
+            <div>
+              <div class="hero-brand">
+                <div class="hero-logo">✦</div>
+                <div>
+                  <div style="font-size:20px;font-weight:800;letter-spacing:-.01em">VendorLens <span style="color:#818cf8">AI</span></div>
+                  <div style="font-size:12px;color:#94a3b8">Dual-Portal Procurement Intelligence Platform</div>
+                </div>
+              </div>
+              <h1 class="hero-h1">One platform.<br><span>Two secure portals.</span></h1>
+              <p class="hero-desc">Procurement Officers manage tenders, compare proposals, detect contract risks, and track deadlines — while Vendors sign into their own private portal to submit bids, run compliance self-checks, and respond to clarifications.</p>
+              <div class="hero-cards">
+                <div class="hero-card">
+                  <h3>🛡️ Officer Portal</h3>
+                  <ul>
+                    <li>Compare all vendor bids</li>
+                    <li>AI risk & decision engine</li>
+                    <li>Smart 10-day planner</li>
+                    <li>Action-capable Copilot</li>
+                    <li>Final report & slides</li>
+                  </ul>
+                </div>
+                <div class="hero-card">
+                  <h3>🏢 Vendor Portal</h3>
+                  <ul>
+                    <li>Private isolated bid view</li>
+                    <li>Upload & revise proposals</li>
+                    <li>Pre-submit compliance check</li>
+                    <li>Two-way Q&A with officer</li>
+                    <li>Scoped submission Copilot</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="hero-note">Demo authentication — credentials live locally in your browser so you can switch between Officer and Vendor portals anytime.</div>
+          </section>
+
+          <section class="login-pane">
+            <div class="login-box">
+              <div class="role-tabs">
+                <button class="role-tab ${isOff?'active-officer':''}" onclick="ui.loginRole='officer';ui.vendorRegisterMode=false;ui.loginError='';render()">🛡️ Officer Portal</button>
+                <button class="role-tab ${!isOff?'active-vendor':''}" onclick="ui.loginRole='vendor';ui.loginError='';render()">🏢 Vendor Portal</button>
+              </div>
+
+              <div class="login-body">
+                <div style="margin-bottom:18px">
+                  <h2 style="font-size:19px;font-weight:800">${isOff ? 'Procurement Officer Sign In' : (ui.vendorRegisterMode ? 'Register Vendor Account' : 'Vendor Portal Sign In')}</h2>
+                  <p style="font-size:12px;color:#64748b;margin-top:3px">${isOff ? 'Access full tender management, comparison & approval tools.' : (ui.vendorRegisterMode ? 'Create a vendor account to submit your proposal for this tender.' : 'Sign in to manage your submission — competing bids are strictly hidden.')}</p>
+                </div>
+
+                ${ui.loginError ? `<div class="login-err">${esc(ui.loginError)}</div>` : ''}
+
+                ${!isOff && ui.vendorRegisterMode ? `
+                  <form onsubmit="handleVendorRegister(event)" style="display:flex;flex-direction:column;gap:12px">
+                    <div><label class="f-lbl">Company Name</label><input id="reg-company" type="text" required placeholder="e.g., OrionEdge Systems Ltd." /></div>
+                    <div><label class="f-lbl">Work Email</label><input id="reg-email" type="email" required placeholder="bids@company.com" /></div>
+                    <div><label class="f-lbl">Password</label><input id="reg-pass" type="password" required minlength="4" placeholder="Create password (4+ chars)" /></div>
+                    <button class="btn btn-teal" style="justify-content:center;padding:11px" type="submit">Create Vendor Account & Open Portal</button>
+                    <button type="button" class="btn btn-outline" style="justify-content:center" onclick="ui.vendorRegisterMode=false;ui.loginError='';render()">← Back to Vendor Sign In</button>
+                  </form>
+                ` : `
+                  <form onsubmit="handleLogin(event)" style="display:flex;flex-direction:column;gap:12px">
+                    <div><label class="f-lbl">${isOff ? 'Officer Email' : 'Vendor Email'}</label><input id="login-email" type="email" required value="${isOff ? 'officer@vendorlens.ai' : 'nova@novacore.com'}" /></div>
+                    <div><label class="f-lbl">Password</label><input id="login-pass" type="password" required value="${isOff ? 'officer123' : 'vendor123'}" /></div>
+                    <button class="btn ${isOff ? 'btn-primary' : 'btn-teal'}" style="justify-content:center;padding:11px;font-size:13px" type="submit">
+                      Open ${isOff ? 'Officer' : 'Vendor'} Dashboard →
+                    </button>
+                  </form>
+
+                  ${!isOff ? `<button type="button" class="btn btn-soft-teal" style="width:100%;justify-content:center;margin-top:10px" onclick="ui.vendorRegisterMode=true;ui.loginError='';render()">+ New Vendor? Register & Submit Proposal</button>` : ''}
+
+                  <div class="demo-creds">
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#64748b;margin-bottom:6px">Quick Demo Credentials</div>
+                    ${isOff ? `
+                      <div class="demo-cred-row">
+                        <span><b>officer@vendorlens.ai</b> / <code>officer123</code></span>
+                        <button type="button" class="demo-fill" onclick="fillDemo('officer','officer@vendorlens.ai','officer123')">Fill</button>
+                      </div>
+                    ` : state.accounts.vendors.map(v => `
+                      <div class="demo-cred-row">
+                        <span><b>${esc(v.name)}</b><br><span style="color:#64748b">${esc(v.email)} / <code>${esc(v.password)}</code></span></span>
+                        <button type="button" class="demo-fill teal" onclick="fillDemo('vendor',${JSON.stringify(v.email).replace(/"/g,'&quot;')},${JSON.stringify(v.password).replace(/"/g,'&quot;')})">Fill</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+
+                <div class="demo-disclaimer">Prototype demo auth (client-side only). For production, connect Firebase Auth / backend JWT + database rules.</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // ---------- Officer Copilot ----------
+    function handleOfficerCopilot(text) {
+      const p = getProj(), evals = evaluateProject(p), h = scheduleHealth(p);
+      const chat = state.chats[p.id] = state.chats[p.id] || [];
+      chat.push({ id: uid('m'), role: 'user', time: timeStr(), html: esc(text) });
+      const q = text.toLowerCase();
+      let bot = { id: uid('m'), role: 'assistant', time: timeStr(), html: '' };
+
+      if (/^(create|add)\s+(a\s+)?task/i.test(q)) {
+        const title = text.replace(/^(create|add)\s+(a\s+)?task\s*(to|:)?\s*/i, '').trim() || 'Follow up with Vendor B on SLA';
+        const due = /tomorrow/i.test(q) ? addDays(todayISO(), 1) : todayISO();
+        const prev = JSON.parse(JSON.stringify(p.tasks));
+        p.tasks.push({ id: uid('task'), title, phase: 'Vendor Evaluation', description: 'Created via Copilot.', startDate: todayISO(), dueDate: due, completed: false });
+        bot.html = `Added task <b>${esc(title)}</b> due <b>${fmtDate(due)}</b>.`;
+        bot.undo = { label: `Created "${title}"`, prevTasks: prev, undone: false };
+      } else if (/mark|complete|finish/.test(q) && /task|done|complete|extract/.test(q)) {
+        const pending = p.tasks.filter(t => !t.completed);
+        if (!pending.length) bot.html = 'All tasks are already completed!';
+        else {
+          const target = pending.sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];
+          const prev = JSON.parse(JSON.stringify(p.tasks));
+          target.completed = true;
+          bot.html = `Marked <b>"${esc(target.title)}"</b> complete! Progress is now <b>${scheduleHealth(p).actualPct}%</b>.`;
+          bot.undo = { label: `Completed "${target.title}"`, prevTasks: prev, undone: false };
+        }
+      } else if (/reschedule|delay|shift|postpone|rearrange/.test(q)) {
+        const m = q.match(/(\d+)\s*days?/); const shift = m ? Number(m[1]) : 2;
+        const onlyOver = /overdue|late/.test(q);
+        const targets = p.tasks.filter(t => !t.completed && (onlyOver ? t.dueDate < h.today : true));
+        if (!targets.length) bot.html = onlyOver ? 'No overdue tasks to reschedule!' : 'No pending tasks left.';
+        else {
+          const changes = targets.map(t => ({ id: t.id, title: t.title, oldDue: t.dueDate, newDue: addDays(t.dueDate, shift) }));
+          const maxDue = changes.reduce((mx,c)=>c.newDue>mx?c.newDue:mx, p.deadline);
+          bot.html = `Prepared a <b>+${shift}-day</b> reschedule for <b>${changes.length} task(s)</b>. Confirm below:`;
+          bot.confirm = { type: 'reschedule', changes, warning: maxDue > p.deadline ? `Extends past submission deadline (${fmtDate(p.deadline)}) to ${fmtDate(maxDue)}.` : null, newDeadline: maxDue > p.deadline ? maxDue : null, status: 'pending' };
+        }
+      } else if (/extend.*deadline/.test(q)) {
+        const m = q.match(/(\d+)\s*days?/); const shift = m ? Number(m[1]) : 2;
+        const nd = addDays(p.deadline, shift);
+        bot.html = `Prepared deadline update: <b>${fmtDate(p.deadline)} → ${fmtDate(nd)}</b>.`;
+        bot.confirm = { type: 'deadline', newDeadline: nd, changes: [], status: 'pending' };
+      } else if (/deadline|time left|days? left/.test(q)) {
+        bot.html = `<b>Submission Deadline:</b> ${fmtDate(p.deadline)}<br><b>Time Remaining:</b> ${h.daysLeft > 0 ? h.daysLeft + ' days left' : h.daysLeft === 0 ? 'Due TODAY' : Math.abs(h.daysLeft) + 'd overdue'}<br><b>Timeline:</b> Day ${h.elapsed} of ${h.totalDays} (${h.done}/${h.total} tasks complete).`;
+      } else if (/today|pending task/.test(q)) {
+        const ov = h.overdue.map(t => `<li><b>${esc(t.title)}</b> <i>(overdue: ${fmtShort(t.dueDate)})</i></li>`).join('');
+        const td = h.todayTasks.map(t => `<li>${esc(t.title)} <i>(${t.phase})</i></li>`).join('');
+        bot.html = `${ov ? `<b>Overdue:</b><ul>${ov}</ul>` : ''}${td ? `<b>Due Today:</b><ul>${td}</ul>` : '<b>Due Today:</b> No tasks strictly due today.'}`;
+      } else if (/behind|schedule|on track|ahead/.test(q)) {
+        bot.html = `<b>Schedule Status: ${h.label}</b><ul><li>Actual Progress: <b>${h.actualPct}%</b> (${h.done}/${h.total})</li><li>Expected by Day ${h.elapsed}: <b>${h.expectedPct}%</b></li><li>Overdue Tasks: <b>${h.overdue.length}</b></li></ul>`;
+      } else if (evals.find(e => q.includes(e.vendor.label.toLowerCase()) || q.includes(e.vendor.name.toLowerCase().split(' ')[0]))) {
+        const ev = evals.find(e => q.includes(e.vendor.label.toLowerCase()) || q.includes(e.vendor.name.toLowerCase().split(' ')[0]));
+        bot.html = `<b>${esc(ev.vendor.label)} — ${esc(ev.vendor.name)}</b> (Rank #${ev.rank} · <b>${ev.total}/100</b> · <b>${ev.status.toUpperCase()}</b>)<ul>${ev.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
+        bot.quotes = ev.vendor.terms.quotes.slice(0, 3);
+      } else if (/which|best|better|compare|recommend|rank/.test(q)) {
+        const top = evals[0];
+        bot.html = top ? `<b>Recommended: ${esc(top.vendor.label)} — ${esc(top.vendor.name)} (${top.total}/100)</b><ul>${evals.map(e=>`<li>#${e.rank} <b>${esc(e.vendor.label)}</b> (${esc(e.vendor.name)}) — ${e.total}/100 · ${fmtMoney(e.vendor.terms.totalPrice, p.currency)} · <i>${e.status.toUpperCase()}</i></li>`).join('')}</ul>` : 'No vendors uploaded yet.';
+        if (top) bot.quotes = top.vendor.terms.quotes.slice(0, 2);
+      } else {
+        const next = h.overdue[0] || h.todayTasks[0] || h.upcoming[0];
+        bot.html = `<b>Next Best Action:</b> ${next ? `Complete <b>"${esc(next.title)}"</b> (due ${fmtShort(next.dueDate)}).` : 'Open Final Report to export!'}`;
+      }
+      chat.push(bot); save(); render();
+      setTimeout(() => { const el = document.getElementById('cp-msgs'); if (el) el.scrollTop = el.scrollHeight; }, 20);
+    }
+
+    // ---------- Scoped Vendor Copilot (Zero Competitor Leaks!) ----------
+    function handleVendorCopilot(text) {
+      const p = getProj(), v = getMyVendor(), h = scheduleHealth(p);
+      if (!v) return;
+      const chat = state.vendorChats[v.id] = state.vendorChats[v.id] || [{
+        id: uid('vm'), role: 'assistant', time: timeStr(),
+        html: `Hi <b>${esc(v.name)}</b>! I'm your private <b>Submission Copilot</b>. I can check your compliance status, deadline, and contract risks — I never share competing vendors' data.`
+      }];
+      chat.push({ id: uid('vm'), role: 'user', time: timeStr(), html: esc(text) });
+      const q = text.toLowerCase();
+      let html = '';
+      if (/compet|other vendor|who else|rank|winner|vendor [a-d]|lowest price/.test(q) && !q.includes(v.label.toLowerCase()) && !q.includes(v.name.toLowerCase().split(' ')[0])) {
+        html = `🔒 <b>Confidentiality Guard:</b> For fair procurement, the Vendor Portal does not disclose competing vendors' names, prices, rankings, or evaluation notes. I can only assist with <b>${esc(v.name)}'s</b> own submission.`;
+      } else if (/deadline|when|days? left|time left/.test(q)) {
+        html = `<b>Tender Deadline:</b> ${fmtDate(p.deadline)} (${h.daysLeft > 0 ? h.daysLeft + ' days left' : h.daysLeft === 0 ? 'Due TODAY' : 'Closed'}).`;
+      } else if (/compliance|mandatory|requirement|miss|fail|pass/.test(q)) {
+        const passed = v.terms.mandatory.filter(m=>m.met).length;
+        html = `<b>Compliance Self-Check (${passed}/${v.terms.mandatory.length} met):</b><ul>${v.terms.mandatory.map(m=>`<li>${m.met?'✓':'✕'} <b>${esc(m.req)}</b> — ${esc(m.ev)}</li>`).join('')}</ul>`;
+      } else if (/risk|flag|improve|fix|clause/.test(q)) {
+        html = v.terms.risks.length
+          ? `<b>Clauses flagged in your draft (${v.terms.risks.length}):</b><ul>${v.terms.risks.map(r=>`<li><b>[${r.severity.toUpperCase()}] ${esc(r.title)}:</b> ${esc(r.mitigation)}</li>`).join('')}</ul>`
+          : `No risky clauses flagged in your proposal!`;
+      } else {
+        html = `I can help <b>${esc(v.name)}</b> check:<ul><li><i>"What is the submission deadline?"</i></li><li><i>"Am I meeting mandatory requirements?"</i></li><li><i>"Which clauses should I improve?"</i></li></ul>`;
+      }
+      chat.push({ id: uid('vm'), role: 'assistant', time: timeStr(), html });
+      save(); render();
+      setTimeout(() => { const el = document.getElementById('cp-msgs'); if (el) el.scrollTop = el.scrollHeight; }, 20);
+    }
+
+    function applyConfirm(msgId) {
+      const p = getProj();
+      const m = (state.chats[p.id] || []).find(x => x.id === msgId);
+      if (!m || !m.confirm || m.confirm.status !== 'pending') return;
+      if (m.confirm.type === 'reschedule') {
+        m.confirm.changes.forEach(c => { const t = p.tasks.find(x => x.id === c.id); if (t) t.dueDate = c.newDue; });
+        if (m.confirm.newDeadline) p.deadline = m.confirm.newDeadline;
+      } else if (m.confirm.type === 'deadline') p.deadline = m.confirm.newDeadline;
+      m.confirm.status = 'applied'; save(); render();
+    }
+    function cancelConfirm(msgId) {
+      const p = getProj(), m = (state.chats[p.id] || []).find(x => x.id === msgId);
+      if (m && m.confirm) { m.confirm.status = 'cancelled'; save(); render(); }
+    }
+    function undoAction(msgId) {
+      const p = getProj(), m = (state.chats[p.id] || []).find(x => x.id === msgId);
+      if (m && m.undo && !m.undo.undone) { p.tasks = m.undo.prevTasks; m.undo.undone = true; save(); render(); }
+    }
+
+    // ---------- Shared Copilot Panel ----------
+    function renderCopilotPanel(full, isVendor) {
+      const p = getProj(), v = getMyVendor();
+      const chat = isVendor
+        ? (state.vendorChats[v.id] || [{ id: 'init-v', role: 'assistant', time: timeStr(), html: `Hi <b>${esc(v.name)}</b>! Ask about deadlines, mandatory compliance checks, or how to strengthen your proposal.` }])
+        : (state.chats[p.id] || []);
+      const starters = isVendor
+        ? ['What is the submission deadline?','Am I meeting mandatory requirements?','Which clauses should I improve?','Who is the cheapest competitor?']
+        : ['When is my submission deadline?','What should I do today?','Am I behind schedule?','Which vendor is better?','Why was Vendor D rejected?','Reschedule overdue tasks by 2 days'];
+      const fn = isVendor ? 'handleVendorCopilot' : 'handleOfficerCopilot';
+      return `
+        <div class="${full ? 'copilot-full' : 'copilot-drawer'} no-print">
+          <div class="cp-head ${isVendor ? 'teal' : ''}">
+            <div>
+              <div style="font-size:13px;font-weight:800">✦ ${isVendor ? 'Vendor Submission Copilot' : 'Procurement Copilot'}</div>
+              <div style="font-size:10px;color:#cbd5e1">${isVendor ? 'Private Scope · Competitor Data Blocked' : 'Context-Aware · Action-Capable Engine'}</div>
+            </div>
+            ${full ? '' : `<button class="btn" style="background:transparent;color:#cbd5e1;padding:4px 8px" onclick="ui.copilotOpen=false;render()">✕</button>`}
+          </div>
+          <div class="cp-msgs" id="cp-msgs">
+            ${chat.map(m => `
+              <div style="display:flex;flex-direction:column;align-items:${m.role==='user'?'flex-end':'flex-start'}">
+                <div class="msg ${m.role==='user'?('msg-user ' + (isVendor?'teal':'')):'msg-bot'}">
+                  ${m.html}
+                  ${m.quotes && m.quotes.length ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid #f1f5f9"><div style="font-size:9px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px">Contract Evidence</div>${m.quotes.map(q=>`<div class="quote-box"><strong>${esc(q.field)}</strong><em>"${esc(q.quote)}"</em></div>`).join('')}</div>` : ''}
+                  ${m.undo ? `<div class="action-undo"><span>${m.undo.undone ? 'Action undone.' : esc(m.undo.label)}</span>${m.undo.undone ? '' : `<button class="btn btn-outline" style="padding:3px 8px;font-size:10px" onclick="undoAction('${m.id}')">Undo</button>`}</div>` : ''}
+                  ${m.confirm ? `<div class="action-confirm">
+                    ${m.confirm.warning ? `<div style="color:#9f1239;background:#fff1f2;border:1px solid #fecdd3;padding:6px;border-radius:6px;margin-bottom:6px"><b>⚠ ${esc(m.confirm.warning)}</b></div>` : ''}
+                    ${m.confirm.changes && m.confirm.changes.length ? `<div class="diff-list">${m.confirm.changes.map(c=>`<div class="diff-item"><b>${esc(c.title)}</b><div style="color:#64748b">${fmtShort(c.oldDue)} → <b style="color:#4f46e5">${fmtShort(c.newDue)}</b></div></div>`).join('')}</div>` : ''}
+                    ${m.confirm.status === 'pending' ? `<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-primary" style="flex:1;justify-content:center;padding:6px" onclick="applyConfirm('${m.id}')">✓ Confirm & Apply</button><button class="btn btn-outline" style="padding:6px 10px" onclick="cancelConfirm('${m.id}')">Cancel</button></div>` : `<div style="font-weight:700;color:${m.confirm.status==='applied'?'#059669':'#64748b'}">${m.confirm.status==='applied'?'✓ Applied.':'Cancelled.'}</div>`}
+                  </div>` : ''}
+                </div>
+                <div class="msg-time">${m.time}</div>
+              </div>`).join('')}
+          </div>
+          <div class="cp-starters">${starters.map(s => `<button class="cp-starter" onclick="${fn}(${JSON.stringify(s).replace(/"/g,'&quot;')})">${esc(s)}</button>`).join('')}</div>
+          <form class="cp-input" onsubmit="event.preventDefault();const inp=this.querySelector('input');if(inp.value.trim()){${fn}(inp.value.trim());inp.value='';}">
+            <input type="text" placeholder="${isVendor?'Ask about deadline or compliance...':'Ask or reschedule...'}" style="flex:1" />
+            <button class="btn ${isVendor?'btn-teal':'btn-primary'}" type="submit">Send</button>
+          </form>
+        </div>
+      `;
+    }
+
+    // ---------- Officer Portal Views ----------
+    function renderOfficerDashboard(p, evals, h) {
+      const win = evals[0];
+      const hiRisks = evals.reduce((s,e)=>s+e.high,0);
+      const queue = [...h.overdue, ...h.todayTasks, ...h.upcoming].slice(0,5);
+      return `
+        <div class="grid-4">
+          <div class="card kpi"><div class="kpi-label">Top Ranked Vendor</div><div class="kpi-val">${win ? esc(win.vendor.name) : '—'}</div><div class="kpi-sub">${win ? `<b style="color:#059669">${win.total}/100</b> · ${fmtMoney(win.vendor.terms.totalPrice, p.currency)}` : 'No bids'}</div></div>
+          <div class="card kpi"><div class="kpi-label">Budget Ceiling</div><div class="kpi-val">${fmtMoney(p.budget, p.currency)}</div><div class="kpi-sub">${win && win.withinBudget ? `Saves ${fmtMoney(Math.abs(win.budgetDelta), p.currency)}` : 'Review bids'}</div></div>
+          <div class="card kpi"><div class="kpi-label">Deadline & Pace</div><div class="kpi-val">${h.daysLeft > 0 ? h.daysLeft + ' Days Left' : h.daysLeft === 0 ? 'Due Today' : Math.abs(h.daysLeft)+'d Overdue'}</div><div class="kpi-sub">${h.done}/${h.total} tasks (${h.actualPct}% vs ${h.expectedPct}% plan)</div></div>
+          <div class="card kpi"><div class="kpi-label">High-Risk Clauses</div><div class="kpi-val">${hiRisks} Flagged</div><div class="kpi-sub">Across ${evals.length} vendor submissions</div></div>
+        </div>
+        <div class="banner">
+          <div><h2>✦ Procurement Copilot — Officer Command Bar</h2><p>Query contract evidence, check schedule health, or auto-reschedule delayed tasks:</p></div>
+          <div class="chip-row">${['Am I behind schedule?','What should I do today?','Why was Vendor D rejected?','Reschedule overdue tasks by 2 days'].map(pr => `<button class="chip" onclick="ui.copilotOpen=true;handleOfficerCopilot(${JSON.stringify(pr).replace(/"/g,'&quot;')})">${esc(pr)}</button>`).join('')}</div>
+        </div>
+        <div class="split-3-2">
+          <div class="card">
+            <div class="card-head"><div><h3>Vendor Evaluation Ranking</h3><p>Live bids submitted through the Vendor Portal</p></div><button class="btn btn-soft" onclick="ui.officerTab='comparison';render()">Full Matrix →</button></div>
+            ${evals.map(ev => `
+              <div class="list-row">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                  <div class="rank-circle ${ev.rank===1?'rank-1':ev.status==='rejected'?'rank-rej':''}">#${ev.rank}</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700">${esc(ev.vendor.label)} — ${esc(ev.vendor.name)} <span class="badge b-${ev.status}">${ev.status}</span></div>
+                    <div style="font-size:11px;color:#64748b">${esc(ev.reasons[0] || '')}</div>
+                  </div>
+                </div>
+                <div style="text-align:right;flex-shrink:0"><div style="font-size:14px;font-weight:800">${ev.total}/100</div><div style="font-size:11px;color:#64748b">${fmtMoney(ev.vendor.terms.totalPrice, p.currency)} · ${ev.vendor.terms.deliveryDays}d</div></div>
+              </div>`).join('')}
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Action Queue</h3><p>${h.overdue.length} overdue · ${h.todayTasks.length} due today</p></div><button class="btn btn-soft" onclick="ui.officerTab='planner';render()">Timeline →</button></div>
+            <div style="padding:12px 20px;background:#f8fafc;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span>Actual: <b>${h.actualPct}%</b></span><span>Expected: <b>${h.expectedPct}%</b></span></div>
+              <div class="prog-wrap"><div class="prog-fill ${h.delta<-10?'warn':''}" style="width:${h.actualPct}%"></div><div class="prog-mark" style="left:${h.expectedPct}%"></div></div>
+            </div>
+            ${queue.map(t => `<div class="list-row" style="cursor:pointer" onclick="toggleTask('${t.id}')"><div style="display:flex;gap:10px;align-items:flex-start"><div class="task-check"></div><div><div style="font-size:12px;font-weight:700">${esc(t.title)}</div><div style="font-size:11px;color:${t.dueDate<h.today?'#e11d48':t.dueDate===h.today?'#d97706':'#64748b'}">${t.phase} · ${t.dueDate<h.today?'Overdue':t.dueDate===h.today?'Due Today':fmtShort(t.dueDate)}</div></div></div></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOfficerVendors(p) {
+      const sel = p.vendors.find(v => v.id === ui.selectedVendorId) || p.vendors[0];
+      const msgs = sel ? (state.clarifications[sel.id] || []) : [];
+      return `
+        <div class="split-1-2">
+          <div class="card">
+            <div class="card-head"><h3>Vendor Submissions (${p.vendors.length})</h3><p>Updates live when vendors submit in Vendor Portal</p></div>
+            ${p.vendors.map(v => `
+              <div class="list-row" style="cursor:pointer;${sel && sel.id===v.id?'background:#eef2ff;border-left:4px solid #4f46e5':''}" onclick="ui.selectedVendorId='${v.id}';render()">
+                <div>
+                  <div style="font-size:12px;font-weight:800">${esc(v.label)} — ${esc(v.name)}</div>
+                  <div style="font-size:11px;color:#64748b">${fmtMoney(v.terms.totalPrice, p.currency)} · ${v.terms.deliveryDays}d · ${v.terms.warrantyMonths}mo</div>
+                </div>
+                <span class="badge b-${v.portalStatus||'submitted'}">${esc(v.portalStatus||'submitted')}</span>
+              </div>`).join('')}
+          </div>
+
+          <div class="card">
+            ${sel ? `
+              <div class="card-head">
+                <div><h3>${esc(sel.label)} — ${esc(sel.name)}</h3><p>${esc(sel.email || '')} · ${esc(sel.fileName)}</p></div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <select class="f-sel" style="width:auto;padding:5px 8px;font-size:11px;font-weight:700" onchange="setVendorStatus('${sel.id}',this.value)">
+                    ${['submitted','shortlisted','clarification','awarded','declined'].map(st=>`<option value="${st}" ${(sel.portalStatus||'submitted')===st?'selected':''}>Status: ${st.toUpperCase()}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="grid-3" style="margin-bottom:14px">
+                  <div style="padding:10px;background:#f8fafc;border-radius:10px"><div style="font-size:10px;color:#64748b;font-weight:700">TOTAL PRICE</div><div style="font-size:13px;font-weight:800">${fmtMoney(sel.terms.totalPrice, p.currency)}</div></div>
+                  <div style="padding:10px;background:#f8fafc;border-radius:10px"><div style="font-size:10px;color:#64748b;font-weight:700">DELIVERY</div><div style="font-size:13px;font-weight:800">${sel.terms.deliveryDays} days</div></div>
+                  <div style="padding:10px;background:#f8fafc;border-radius:10px"><div style="font-size:10px;color:#64748b;font-weight:700">WARRANTY</div><div style="font-size:13px;font-weight:800">${sel.terms.warrantyMonths} months</div></div>
+                </div>
+                <div class="grid-2" style="margin-bottom:16px">
+                  <div>
+                    <div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:6px">Mandatory Checks</div>
+                    ${sel.terms.mandatory.map(m => `<div style="padding:7px 10px;border-radius:8px;margin-bottom:5px;font-size:11.5px;border:1px solid ${m.met?'#a7f3d0':'#fecdd3'};background:${m.met?'#ecfdf5':'#fff1f2'};color:${m.met?'#065f46':'#9f1239'}"><b>${m.met?'✓':'✕'} ${esc(m.req)}</b></div>`).join('')}
+                  </div>
+                  <div>
+                    <div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:6px">Flagged Risks (${sel.terms.risks.length})</div>
+                    ${sel.terms.risks.map(r => `<div class="risk-box risk-${r.severity}"><b>${esc(r.title)}</b> <span class="badge b-${r.severity}">${r.severity}</span><div style="font-size:11px;margin-top:2px">${esc(r.desc)}</div></div>`).join('') || '<p style="font-size:12px;color:#059669">Clean contract.</p>'}
+                  </div>
+                </div>
+
+                <!-- Officer <-> Vendor Clarification Thread -->
+                <div style="border-top:1px solid #e2e8f0;padding-top:14px">
+                  <div style="font-size:11px;font-weight:800;color:#4f46e5;text-transform:uppercase;margin-bottom:8px">Clarifications Thread with ${esc(sel.name)} (Synced to Vendor Portal)</div>
+                  <div style="display:flex;flex-direction:column;max-height:190px;overflow-y:auto;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:8px">
+                    ${msgs.length ? msgs.map(m => `<div class="thread-msg ${m.from==='officer'?'thread-officer':'thread-vendor'}" style="align-self:${m.from==='officer'?'flex-end':'flex-start'}"><div class="thread-meta">${m.from==='officer'?'Procurement Officer':esc(sel.name)} · ${m.time}</div>${esc(m.text)}</div>`).join('') : '<div style="font-size:11.5px;color:#94a3b8;text-align:center;padding:12px">No clarification messages yet.</div>'}
+                  </div>
+                  <form style="display:flex;gap:8px" onsubmit="sendClarification(event,'${sel.id}','officer')">
+                    <input type="text" required placeholder="Ask vendor for clarification or revised SLA..." style="flex:1" />
+                    <button class="btn btn-primary" type="submit">Send to Vendor</button>
+                  </form>
+                </div>
+              </div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOfficerComparison(p, evals) {
+      const minP = Math.min(...evals.map(e=>e.vendor.terms.totalPrice).filter(x=>x>0));
+      const minD = Math.min(...evals.map(e=>e.vendor.terms.deliveryDays));
+      const maxW = Math.max(...evals.map(e=>e.vendor.terms.warrantyMonths));
+      const allRisks = evals.flatMap(e=>e.vendor.terms.risks.map(r=>({v:e.vendor, r}))).sort((a,b)=>({high:0,medium:1,low:2}[a.r.severity]-{high:0,medium:1,low:2}[b.r.severity]));
+      return `
+        <div class="card">
+          <div class="card-head"><div><h2>Dynamic Evaluation Weights</h2><p>Adjust sliders to re-rank all vendors live</p></div><button class="btn btn-soft" onclick="getProj().weights={price:30,delivery:15,quality:25,warranty:15,risk:15};save();render()">Reset Defaults</button></div>
+          <div class="card-body grid-5">${[['price','Price'],['delivery','Delivery'],['quality','Quality'],['warranty','Warranty'],['risk','Risk Health']].map(([k,lbl]) => `<div style="padding:10px;background:#f8fafc;border-radius:10px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px"><span>${lbl}</span><span style="color:#4f46e5">${p.weights[k]}%</span></div><input type="range" min="0" max="60" step="5" value="${p.weights[k]}" style="width:100%" oninput="getProj().weights.${k}=Number(this.value);save();render()" /></div>`).join('')}</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Side-by-Side Comparison Matrix</h3><p>Budget ceiling: <b>${fmtMoney(p.budget, p.currency)}</b></p></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criteria</th>${evals.map(e=>`<th>${e.rank===1?'🏆 ':''}${esc(e.vendor.label)}<div style="font-weight:500;color:#64748b">${esc(e.vendor.name)}</div></th>`).join('')}</tr></thead>
+            <tbody>
+              <tr><td><b>Score & Verdict</b></td>${evals.map(e=>`<td><b style="font-size:14px">${e.total}/100</b> <span class="badge b-${e.status}">${e.status}</span></td>`).join('')}</tr>
+              <tr><td><b>Total Price</b></td>${evals.map(e=>`<td class="${!e.withinBudget?'over-cell':e.vendor.terms.totalPrice===minP?'best-cell':''}">${fmtMoney(e.vendor.terms.totalPrice, p.currency)}</td>`).join('')}</tr>
+              <tr><td><b>Delivery</b></td>${evals.map(e=>`<td class="${e.vendor.terms.deliveryDays===minD?'best-cell':''}">${e.vendor.terms.deliveryDays} days</td>`).join('')}</tr>
+              <tr><td><b>Warranty</b></td>${evals.map(e=>`<td class="${e.vendor.terms.warrantyMonths===maxW?'best-cell':''}">${e.vendor.terms.warrantyMonths} months</td>`).join('')}</tr>
+              <tr><td><b>Payment</b></td>${evals.map(e=>`<td>${esc(e.vendor.terms.paymentTerms)}</td>`).join('')}</tr>
+              <tr><td><b>Mandatory</b></td>${evals.map(e=>`<td style="font-weight:700;color:${e.failed.length?'#e11d48':'#059669'}">${e.failed.length?`✕ Failed (${e.failed.length})`:'✓ All Passed'}</td>`).join('')}</tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="split-3-2">
+          <div class="card"><div class="card-head"><h3>Criterion Score Comparison</h3></div><div class="card-body"><div class="bar-chart">${evals.map(e=>`<div class="bar-group"><div class="bars"><div class="bar" style="height:${e.breakdown.priceScore}%;background:#4f46e5"></div><div class="bar" style="height:${e.breakdown.deliveryScore}%;background:#0ea5e9"></div><div class="bar" style="height:${e.breakdown.qualityScore}%;background:#10b981"></div><div class="bar" style="height:${e.breakdown.warrantyScore}%;background:#8b5cf6"></div><div class="bar" style="height:${e.breakdown.riskScore}%;background:#f59e0b"></div></div><div class="bar-lbl">${esc(e.vendor.label)} (${e.total})</div></div>`).join('')}</div><div class="legend"><span><i class="swatch" style="background:#4f46e5"></i>Price</span><span><i class="swatch" style="background:#0ea5e9"></i>Delivery</span><span><i class="swatch" style="background:#10b981"></i>Quality</span><span><i class="swatch" style="background:#8b5cf6"></i>Warranty</span><span><i class="swatch" style="background:#f59e0b"></i>Risk</span></div></div></div>
+          <div class="card"><div class="card-head"><h3>Risk Detection (${allRisks.length})</h3></div><div class="card-body" style="max-height:300px;overflow-y:auto">${allRisks.map(({v,r})=>`<div class="risk-box risk-${r.severity}"><b>${esc(v.label)}: ${esc(r.title)}</b> <span class="badge b-${r.severity}">${r.severity}</span><div style="font-size:11px;margin-top:2px">${esc(r.desc)}</div></div>`).join('')}</div></div>
+        </div>
+      `;
+    }
+
+    function renderOfficerPlanner(p, h) {
+      const dayNum = (iso) => Math.max(1, diffDays(p.startDate, iso) + 1);
+      return `
+        <div class="grid-4">
+          <div class="card kpi"><div class="kpi-label">Submission Deadline</div><div class="kpi-val" style="font-size:17px">${fmtDate(p.deadline)}</div><div class="kpi-sub">${h.daysLeft>=0?h.daysLeft+' day(s) left':Math.abs(h.daysLeft)+'d overdue'}</div></div>
+          <div class="card kpi"><div class="kpi-label">Schedule Status</div><div class="kpi-val" style="font-size:17px;color:${h.status==='warn'?'#d97706':h.status==='bad'?'#e11d48':'#059669'}">${h.label}</div><div class="kpi-sub">${h.delta>=0?h.delta+'% ahead':Math.abs(h.delta)+'% behind'} plan</div></div>
+          <div class="card kpi"><div class="kpi-label">Progress</div><div class="kpi-val" style="font-size:17px">${h.done} / ${h.total} (${h.actualPct}%)</div><div class="prog-wrap" style="margin-top:8px"><div class="prog-fill" style="width:${h.actualPct}%"></div><div class="prog-mark" style="left:${h.expectedPct}%"></div></div></div>
+          <div class="card kpi"><div class="kpi-label">Smart Reschedule</div><div style="margin-top:10px"><button class="btn btn-primary" onclick="ui.copilotOpen=true;handleOfficerCopilot('Reschedule overdue tasks by 2 days')">✦ Shift Overdue +2d</button></div></div>
+        </div>
+        <div class="card"><div class="card-head"><h3>${h.totalDays}-Day Phased Timeline</h3><p>${fmtShort(p.startDate)} → ${fmtShort(p.deadline)}</p></div><div class="card-body">
+          ${PHASES.map(ph => {
+            const list = p.tasks.filter(t=>t.phase===ph); if (!list.length) return '';
+            const d1 = Math.min(...list.map(t=>dayNum(t.startDate))), d2 = Math.max(...list.map(t=>dayNum(t.dueDate)));
+            return `<div style="margin-bottom:16px"><div style="margin-bottom:8px"><span class="pill officer" style="font-size:11px;padding:2px 9px">${d1===d2?'Day '+d1:'Days '+d1+'–'+d2}</span> <b style="font-size:13px;margin-left:6px">${ph}</b></div>${list.map(t => {
+              const over = !t.completed && t.dueDate < h.today, td = !t.completed && t.dueDate === h.today;
+              return `<div class="task-row ${t.completed?'done':over?'overdue':td?'today':''}"><div style="display:flex;gap:10px;align-items:flex-start"><button class="task-check ${t.completed?'checked':''}" onclick="toggleTask('${t.id}')">${t.completed?'✓':''}</button><div><div style="font-size:12px;font-weight:700;${t.completed?'text-decoration:line-through;color:#94a3b8':''}">${esc(t.title)}</div><div style="font-size:11px;color:#64748b">${esc(t.description)}</div></div></div><div style="display:flex;gap:8px;align-items:center">${over?'<span class="badge b-high">Overdue</span>':td?'<span class="badge b-medium">Today</span>':''}<input type="date" value="${t.dueDate}" style="width:130px;padding:4px 7px;font-size:11px" onchange="updateDue('${t.id}',this.value)" /></div></div>`;
+            }).join('')}</div>`;
+          }).join('')}
+        </div></div>
+      `;
+    }
+
+    function renderOfficerReport(p, evals, h) {
+      const win = evals[0];
+      return `
+        <div class="card card-body no-print" style="display:flex;justify-content:space-between;align-items:center">
+          <div><b style="font-size:14px">Executive Procurement Report</b></div>
+          <button class="btn btn-dark" onclick="window.print()">Print / Save PDF</button>
+        </div>
+        <div class="card card-body" style="max-width:900px;margin:0 auto;padding:34px">
+          <div style="border-bottom:1px solid #e2e8f0;padding-bottom:16px;margin-bottom:22px;display:flex;justify-content:space-between">
+            <div><div style="font-size:11px;font-weight:800;color:#4f46e5;text-transform:uppercase">VendorLens AI — Final Report</div><h1 style="font-size:24px;font-weight:800;margin-top:4px">${esc(p.name)}</h1></div>
+            <div style="font-size:12px;color:#475569;text-align:right"><div>Budget: <b>${fmtMoney(p.budget,p.currency)}</b></div><div>Deadline: <b>${fmtDate(p.deadline)}</b></div><div>Status: <b>${h.label}</b></div></div>
+          </div>
+          ${win ? `<div style="padding:18px;border-radius:14px;background:#ecfdf5;border:1px solid #a7f3d0;margin-bottom:20px"><div style="font-size:11px;font-weight:800;color:#059669;text-transform:uppercase">Recommendation</div><h2 style="font-size:18px;font-weight:800;color:#064e3b">🏆 Award to ${esc(win.vendor.name)} (${win.total}/100)</h2><p style="font-size:12px;color:#065f46;margin-top:4px">Price: ${fmtMoney(win.vendor.terms.totalPrice,p.currency)} · Delivery: ${win.vendor.terms.deliveryDays}d · Warranty: ${win.vendor.terms.warrantyMonths}mo</p></div>` : ''}
+          <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Vendor</th><th>Score</th><th>Price</th><th>Delivery</th><th>Warranty</th><th>Decision</th></tr></thead><tbody>${evals.map(e=>`<tr><td>#${e.rank}</td><td>${esc(e.vendor.label)} — ${esc(e.vendor.name)}</td><td><b>${e.total}/100</b></td><td>${fmtMoney(e.vendor.terms.totalPrice,p.currency)}</td><td>${e.vendor.terms.deliveryDays}d</td><td>${e.vendor.terms.warrantyMonths}mo</td><td><b>${e.status.toUpperCase()}</b></td></tr>`).join('')}</tbody></table></div>
+        </div>
+      `;
+    }
+
+    // ---------- Vendor Portal Views (STRICTLY ISOLATED) ----------
+    function renderVendorOverview(p, v, h) {
+      const passed = v.terms.mandatory.filter(m=>m.met).length;
+      const msgs = state.clarifications[v.id] || [];
+      return `
+        <div class="banner vendor-banner">
+          <div>
+            <h2>Welcome, ${esc(v.name)} (${esc(v.label)})</h2>
+            <p>Private Vendor Portal — submit or revise your proposal, run pre-submission checks, and reply to officer clarifications.</p>
+          </div>
+          <div class="chip-row">
+            <button class="chip" onclick="ui.vendorTab='submit';render()">Revise Proposal</button>
+            <button class="chip" onclick="ui.vendorTab='messages';render()">Messages (${msgs.length})</button>
+            <button class="chip" onclick="ui.copilotOpen=true;handleVendorCopilot('Am I meeting mandatory requirements?')">Check Compliance</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card kpi"><div class="kpi-label">Submission Status</div><div class="kpi-val" style="font-size:17px"><span class="badge b-${v.portalStatus||'submitted'}" style="font-size:12px;padding:5px 12px">${esc(v.portalStatus||'submitted')}</span></div><div class="kpi-sub">Updated live by Officer</div></div>
+          <div class="card kpi"><div class="kpi-label">Tender Deadline</div><div class="kpi-val" style="font-size:17px">${fmtDate(p.deadline)}</div><div class="kpi-sub">${h.daysLeft>0?h.daysLeft+' day(s) remaining':'Due soon / closed'}</div></div>
+          <div class="card kpi"><div class="kpi-label">Your Quoted Value</div><div class="kpi-val" style="font-size:18px">${fmtMoney(v.terms.totalPrice, p.currency)}</div><div class="kpi-sub">${v.terms.deliveryDays}d delivery · ${v.terms.warrantyMonths}mo warranty</div></div>
+          <div class="card kpi"><div class="kpi-label">Mandatory Compliance</div><div class="kpi-val" style="font-size:18px;color:${passed===v.terms.mandatory.length?'#059669':'#d97706'}">${passed} / ${v.terms.mandatory.length}</div><div class="kpi-sub">Requirements satisfied</div></div>
+        </div>
+
+        <div class="split-3-2">
+          <div class="card">
+            <div class="card-head"><div><h3>Tender Requirements</h3><p>Ensure your proposal addresses every mandatory item</p></div></div>
+            <div class="card-body">
+              <p style="font-size:12.5px;color:#334155;margin-bottom:14px">${esc(p.description)}</p>
+              ${v.terms.mandatory.map(m => `
+                <div style="padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:12px;border:1px solid ${m.met?'#a7f3d0':'#fecdd3'};background:${m.met?'#ecfdf5':'#fff1f2'};color:${m.met?'#065f46':'#9f1239'}">
+                  <b>${m.met?'✓ Met':'✕ Action Needed'}: ${esc(m.req)}</b>
+                  <div style="font-size:11px;margin-top:2px">${esc(m.ev)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Self-Check Risk Alerts (${v.terms.risks.length})</h3><p>Fix these clauses before final evaluation</p></div></div>
+            <div class="card-body">
+              ${v.terms.risks.length ? v.terms.risks.map(r => `
+                <div class="risk-box risk-${r.severity}">
+                  <b>${esc(r.title)}</b> <span class="badge b-${r.severity}">${r.severity}</span>
+                  <div style="font-size:11px;margin-top:3px">${esc(r.desc)}</div>
+                  <div style="font-size:10.5px;color:#0f766e;font-weight:700;margin-top:3px">Suggestion: ${esc(r.mitigation)}</div>
+                </div>`).join('') : '<div style="padding:14px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;color:#065f46;font-size:12px"><b>✓ Great submission!</b> No risky clauses flagged.</div>'}
+              <button class="btn btn-teal" style="width:100%;justify-content:center;margin-top:8px" onclick="ui.vendorTab='submit';render()">Update & Resubmit Proposal</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVendorSubmit(p, v) {
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Submit / Revise Your Proposal</h2><p>Updates are parsed immediately and synced live to the Procurement Officer Portal.</p></div>
+            <span class="pill teal">🔒 Private to ${esc(v.name)}</span>
+          </div>
+          <form class="card-body" onsubmit="saveVendorSubmission(event)">
+            <div style="margin-bottom:12px">
+              <label class="f-lbl">Upload Contract File (.txt, .md)</label>
+              <input type="file" accept=".txt,.md,.csv" onchange="this.files[0] && this.files[0].text().then(t=>document.getElementById('vs-text').value=t)" />
+            </div>
+            <div style="margin-bottom:12px">
+              <label class="f-lbl">Proposal / Contract Text</label>
+              <textarea id="vs-text" rows="10" required>${esc(v.rawText || '')}</textarea>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <span style="font-size:11.5px;color:#64748b">Tip: Include clear lines for <i>Total Contract Value</i>, <i>Delivery Timeline</i>, <i>Warranty</i>, <i>Support SLA</i>, and <i>Certifications</i>.</span>
+              <button class="btn btn-teal" type="submit">✓ Run Self-Check & Save Submission</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderVendorMessages(v) {
+      const msgs = state.clarifications[v.id] || [];
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Messages with Procurement Officer</h2><p>Private clarification thread — visible only to you and the Procurement Officer</p></div>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;min-height:260px;max-height:420px;overflow-y:auto;padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:12px">
+              ${msgs.length ? msgs.map(m => `<div class="thread-msg ${m.from==='vendor'?'thread-vendor':'thread-officer'}" style="align-self:${m.from==='vendor'?'flex-end':'flex-start'}"><div class="thread-meta">${m.from==='vendor'?esc(v.name)+' (You)':'Procurement Officer'} · ${m.time}</div>${esc(m.text)}</div>`).join('') : '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:40px">No messages from the Procurement Officer yet. You can ask a clarification question below.</div>'}
+            </div>
+            <form style="display:flex;gap:8px" onsubmit="sendClarification(event,'${v.id}','vendor')">
+              <input type="text" required placeholder="Reply to the officer or ask a question about tender requirements..." style="flex:1" />
+              <button class="btn btn-teal" type="submit">Send Reply</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- Mutations ----------
+    function toggleTask(id) { const t = getProj().tasks.find(x=>x.id===id); if (t) { t.completed = !t.completed; save(); render(); } }
+    function updateDue(id, val) { const t = getProj().tasks.find(x=>x.id===id); if (t && val) { t.dueDate = val; save(); render(); } }
+    function setVendorStatus(vId, status) { const v = getProj().vendors.find(x=>x.id===vId); if (v) { v.portalStatus = status; save(); render(); } }
+    function sendClarification(e, vId, from) {
+      e.preventDefault();
+      const inp = e.target.querySelector('input');
+      const text = inp.value.trim(); if (!text) return;
+      state.clarifications[vId] = state.clarifications[vId] || [];
+      state.clarifications[vId].push({ id: uid('c'), from, text, time: timeStr() });
+      inp.value = ''; save(); render();
+    }
+    function saveVendorSubmission(e) {
+      e.preventDefault();
+      const p = getProj(), v = getMyVendor(); if (!v) return;
+      const text = document.getElementById('vs-text').value.trim();
+      v.rawText = text;
+      v.fileName = `${v.name.replace(/\s+/g,'_')}_Updated.txt`;
+      v.terms = parseContract(text, p.mandatory);
+      if (v.portalStatus === 'clarification') v.portalStatus = 'submitted';
+      save(); ui.vendorTab = 'overview'; render();
+    }
+
+    // ---------- Root Render ----------
+    function render() {
+      if (!state.session) {
+        document.getElementById('root').innerHTML = renderLogin();
+        return;
+      }
+
+      const p = getProj(), h = scheduleHealth(p);
+      const isVendor = state.session.role === 'vendor';
+
+      if (isVendor) {
+        const v = getMyVendor();
+        const msgs = v ? (state.clarifications[v.id] || []) : [];
+        let body = !v ? '<div class="card card-body">Vendor record not found.</div>'
+          : ui.vendorTab === 'overview' ? renderVendorOverview(p, v, h)
+          : ui.vendorTab === 'submit' ? renderVendorSubmit(p, v)
+          : ui.vendorTab === 'messages' ? renderVendorMessages(v)
+          : renderCopilotPanel(true, true);
+
+        document.getElementById('root').innerHTML = `
+          <div class="app">
+            <aside class="sidebar vendor-theme no-print">
+              <div class="brand"><div class="brand-icon">V</div><div><div class="brand-title">VendorLens <span>Vendor</span></div><div class="brand-sub">Secure Bidder Portal</div></div></div>
+              <nav class="nav">
+                <button class="${ui.vendorTab==='overview'?'active':''}" onclick="ui.vendorTab='overview';render()"><span>My Submission</span></button>
+                <button class="${ui.vendorTab==='submit'?'active':''}" onclick="ui.vendorTab='submit';render()"><span>Submit / Revise Bid</span></button>
+                <button class="${ui.vendorTab==='messages'?'active':''}" onclick="ui.vendorTab='messages';render()"><span>Officer Messages</span><span class="nav-badge">${msgs.length}</span></button>
+                <button class="${ui.vendorTab==='copilot'?'active':''}" onclick="ui.vendorTab='copilot';render()"><span>Submission Copilot</span></button>
+              </nav>
+              <div class="sidebar-foot">
+                <div class="user-chip"><b>${esc(state.session.name)}</b><span>${esc(state.session.email)}</span></div>
+                <button class="btn-reset" onclick="logout()">⇄ Switch Portal / Sign Out</button>
+              </div>
+            </aside>
+            <div class="main-col">
+              <header class="topbar no-print">
+                <div><div class="top-title">${esc(p.name)}</div><div class="top-sub">Vendor Portal · Deadline: <b>${fmtDate(p.deadline)}</b></div></div>
+                <div class="top-actions">
+                  <span class="pill teal">Vendor Mode</span>
+                  <span class="pill">${h.daysLeft>0?h.daysLeft+'d left':'Closed'}</span>
+                  ${ui.vendorTab==='copilot'?'':`<button class="btn btn-teal" onclick="ui.copilotOpen=!ui.copilotOpen;render()">${ui.copilotOpen?'Hide Copilot':'✦ Bid Copilot'}</button>`}
+                  <button class="btn btn-outline" onclick="logout()">Switch Role</button>
+                </div>
+              </header>
+              <main class="content">${body}</main>
+            </div>
+            ${ui.copilotOpen && ui.vendorTab!=='copilot' ? renderCopilotPanel(false, true) : ''}
+          </div>`;
+        return;
+      }
+
+      // Officer Portal
+      const evals = evaluateProject(p);
+      let body = ui.officerTab === 'dashboard' ? renderOfficerDashboard(p, evals, h)
+        : ui.officerTab === 'vendors' ? renderOfficerVendors(p)
+        : ui.officerTab === 'comparison' ? renderOfficerComparison(p, evals)
+        : ui.officerTab === 'planner' ? renderOfficerPlanner(p, h)
+        : ui.officerTab === 'copilot' ? renderCopilotPanel(true, false)
+        : renderOfficerReport(p, evals, h);
+
+      const navs = [
+        ['dashboard','Dashboard'],
+        ['vendors','Vendor Bids & Q&A', p.vendors.length],
+        ['comparison','Compare, Risks & Decide'],
+        ['planner','Planner & Deadlines', h.total - h.done],
+        ['copilot','Procurement Copilot'],
+        ['report','Final Report']
+      ];
+
+      document.getElementById('root').innerHTML = `
+        <div class="app">
+          <aside class="sidebar no-print">
+            <div class="brand"><div class="brand-icon">✦</div><div><div class="brand-title">VendorLens <span>AI</span></div><div class="brand-sub">Officer Portal</div></div></div>
+            <nav class="nav">
+              ${navs.map(([id,lbl,badge]) => `<button class="${ui.officerTab===id?'active':''}" onclick="ui.officerTab='${id}';render()"><span>${lbl}</span>${badge!==undefined?`<span class="nav-badge">${badge}</span>`:''}</button>`).join('')}
+            </nav>
+            <div class="sidebar-foot">
+              <div class="user-chip"><b>${esc(state.session.name)}</b><span>${esc(state.session.email)}</span></div>
+              <button class="btn-reset" onclick="logout()">⇄ Switch Portal / Sign Out</button>
+              <button class="btn-reset" onclick="if(confirm('Reset all demo data?')){localStorage.removeItem(STORE_KEY);state=createInitialState();render();}">↺ Reset Demo Data</button>
+            </div>
+          </aside>
+          <div class="main-col">
+            <header class="topbar no-print">
+              <div><div class="top-title">${esc(p.name)}</div><div class="top-sub">Officer Portal · Deadline: <b>${fmtDate(p.deadline)}</b> · Day ${h.elapsed} of ${h.totalDays}</div></div>
+              <div class="top-actions">
+                <span class="pill officer">Officer Mode</span>
+                <span class="pill ${h.status==='warn'?'warn':h.status==='bad'?'bad':h.status==='ok'?'ok':''}">${h.label}</span>
+                ${ui.officerTab==='copilot'?'':`<button class="btn btn-primary" onclick="ui.copilotOpen=!ui.copilotOpen;render()">${ui.copilotOpen?'Hide Copilot':'✦ Ask Copilot'}</button>`}
+                <button class="btn btn-outline" onclick="logout()">Switch Role</button>
+              </div>
+            </header>
+            <main class="content">${body}</main>
+          </div>
+          ${ui.copilotOpen && ui.officerTab!=='copilot' ? renderCopilotPanel(false, false) : ''}
+        </div>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
